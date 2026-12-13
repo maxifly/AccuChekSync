@@ -1,0 +1,20 @@
+--- a/src/device.py
++++ b/src/device.py
+@@ -5,2 +5,3 @@
+ import logging
++import sys
+ from dataclasses import dataclass
+@@ -11,2 +12,3 @@
+ import usb.util
++import libusb_package
+ 
+@@ -56,3 +58,3 @@
+              timeout_ms: int = DEFAULT_TIMEOUT_MS) -> Device:
+-        dev = usb.core.find(idVendor=vid, idProduct=pid)
++        dev = libusb_package.find(idVendor=vid, idProduct=pid)
+         if dev is None:
+@@ -70,3 +72,3 @@
+             raise DeviceOpenError(f"claim_interface({interface}) falhou: {exc}.") from exc
+-        if dev.is_kernel_driver_active(interface):
++        if sys.platform != "win32" and dev.is_kernel_driver_active(interface):
+             logger.warning("driver de kernel ativo na interface %d; soltando", interface)

@@ -1,0 +1,3 @@
+library_path: "../accu-chek-active-linux"
+victoriametrics_url: "http://IP_HOME_ASSISTANT:8428"
+metric_name: "blood_glucose_mmol_l"
