@@ -1,20 +1,31 @@
+diff --git a/src/device.py b/src/device.py
+index 3d97456..7914c17 100644
 --- a/src/device.py
 +++ b/src/device.py
-@@ -5,2 +5,3 @@
+@@ -12,6 +12,8 @@ from __future__ import annotations
+ 
+ import errno
  import logging
 +import sys
- from dataclasses import dataclass
-@@ -11,2 +12,3 @@
- import usb.util
 +import libusb_package
- 
-@@ -56,3 +58,3 @@
-              timeout_ms: int = DEFAULT_TIMEOUT_MS) -> Device:
+ from dataclasses import dataclass
+ from types import TracebackType
+ from typing import Final, Self
+@@ -105,7 +107,7 @@ class Device:
+         Lança :class:`DeviceNotFoundError` se não houver aparelho conectado e
+         :class:`DeviceOpenError` se a reivindicação falhar.
+         """
 -        dev = usb.core.find(idVendor=vid, idProduct=pid)
 +        dev = libusb_package.find(idVendor=vid, idProduct=pid)
          if dev is None:
-@@ -70,3 +72,3 @@
-             raise DeviceOpenError(f"claim_interface({interface}) falhou: {exc}.") from exc
+             raise DeviceNotFoundError(
+                 f"nenhum dispositivo {vid:04x}:{pid:04x} encontrado. "
+@@ -128,7 +130,7 @@ class Device:
+ 
+         # Sem driver de kernel preso neste aparelho, mas o detach é inofensivo
+         # e protege contra outros modelos Roche que usem usbhid.
 -        if dev.is_kernel_driver_active(interface):
 +        if sys.platform != "win32" and dev.is_kernel_driver_active(interface):
-             logger.warning("driver de kernel ativo na interface %d; soltando", interface)
+             logger.warning(
+                 "driver de kernel ativo na interface %d; soltando", interface
+             )
